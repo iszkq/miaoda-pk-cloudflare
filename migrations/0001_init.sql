@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS leaderboard (
+  player_id TEXT PRIMARY KEY,
+  nickname TEXT NOT NULL,
+  avatar TEXT NOT NULL DEFAULT '🦊',
+  rating INTEGER NOT NULL DEFAULT 1000,
+  wins INTEGER NOT NULL DEFAULT 0,
+  losses INTEGER NOT NULL DEFAULT 0,
+  streak INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_leaderboard_rating ON leaderboard(rating DESC);
