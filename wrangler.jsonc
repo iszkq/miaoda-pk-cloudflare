@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "miaoda-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "89283dc2-37fd-4184-999f-997edc2c1617",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,11 +31,6 @@
       "bucket_name": "miaoda-data"
     }
   ],
-  "vars": {
-    "ACCESS_TEAM_DOMAIN": "https://REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com",
-    "ACCESS_AUD": "REPLACE_WITH_YOUR_ACCESS_APPLICATION_AUD",
-    "ADMIN_EMAILS": "REPLACE_WITH_YOUR_ADMIN_EMAIL"
-  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

@@ -69,7 +69,13 @@ Cloudflare Worker
    npm run db:prod
    ```
 
-5. 在 Cloudflare Zero Trust → Access → Applications 创建一个 Self-hosted 应用，保护 `你的域名/admin/*`，登录策略只允许你的管理员邮箱。把 Access 的 Team Domain、Application Audience 和管理员邮箱写入 `wrangler.jsonc` 的 `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`ADMIN_EMAILS`。
+5. 在 Cloudflare Zero Trust → Access → Applications 创建一个 Self-hosted 应用，保护 `你的域名/admin/*`，登录策略只允许你的管理员邮箱。将 Access 的 Team Domain、Application Audience 和管理员邮箱作为 Worker Secret 保存，不要提交到仓库：
+
+   ```bash
+   npx wrangler secret put ACCESS_TEAM_DOMAIN
+   npx wrangler secret put ACCESS_AUD
+   npx wrangler secret put ADMIN_EMAILS
+   ```
 
 6. （可选）设置一个紧急部署令牌。请使用密码管理器生成至少 32 字节的随机值，不要写进源码：
 
