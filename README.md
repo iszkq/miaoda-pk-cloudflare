@@ -170,7 +170,7 @@ Content-Type: application/json
 - 构建命令：`pnpm install --frozen-lockfile && pnpm build`
 - 部署命令：`npx wrangler deploy`
 - 生产分支：`main`
-- 需要配置的 GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`
+- 自动部署需要配置 GitHub Secret：`CLOUDFLARE_API_TOKEN`。未配置时工作流仍会完成构建检查，但会安全跳过部署。
 
 API Token 至少需要当前 Worker 的编辑权限、D1 编辑权限、R2 编辑权限和 Durable Objects 部署权限。D1 迁移建议单独作为发布步骤执行：`npx wrangler d1 migrations apply miaoda-db --remote`，不要让每个预览分支都修改生产 D1。
 
