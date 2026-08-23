@@ -1337,7 +1337,7 @@ export default {
       return json(
         (
           await env.DB.prepare(
-            "SELECT player_id AS id,nickname,avatar,rating,wins,losses,streak FROM players ORDER BY rating DESC,wins DESC LIMIT 50",
+            "SELECT player_id AS id,nickname,avatar,rating,wins,losses,streak FROM players WHERE username IS NOT NULL AND banned=0 ORDER BY rating DESC,wins DESC LIMIT 50",
           ).all()
         ).results,
       );
