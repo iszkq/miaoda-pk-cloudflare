@@ -31,6 +31,9 @@
       "bucket_name": "miaoda-data"
     }
   ],
+  "vars": {
+    "ADMIN_USERNAMES": "iszkq"
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

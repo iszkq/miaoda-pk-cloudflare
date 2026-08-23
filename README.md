@@ -4,7 +4,7 @@
 
 ## 当前已实现
 
-- 游客昵称和头像，无登录墙
+- 用户名和密码登录，注册必须提供正确通密
 - Cloudflare Durable Objects 真人随机匹配
 - 6 秒无人匹配时机器人补位
 - 双方同题、同步计时、服务端判分
@@ -17,9 +17,9 @@
 - R2 题库版本、完整答题明细和对局归档
 - Durable Object Alarm 强制执行答题超时、揭晓倒计时和下一题
 - WebSocket 实时推送，断线自动重连，并有轮询兜底
-- 对局访问令牌、游客会话签名、服务端权威玩家段位
+- 密码加盐 PBKDF2 哈希、账号会话令牌、服务端权威玩家段位
 - 平局、主动认输、异常刷新后恢复未完成对局
-- Cloudflare Access 保护的管理员控制台（用户维护、暂停、段位调整、R2 题库发布）
+- 管理员角色保护的运营控制台（用户维护、暂停、段位调整、R2 题库发布）
 - 桌面端和手机端响应式 UI
 
 项目不包含浏览器假对局。匹配、计时、判题和结算统一经过 Cloudflare，避免本地逻辑与正式环境不一致。
@@ -69,13 +69,13 @@ Cloudflare Worker
    npm run db:prod
    ```
 
-5. 在 Cloudflare Zero Trust → Access → Applications 创建一个 Self-hosted 应用，保护 `你的域名/admin/*`，登录策略只允许你的管理员邮箱。将 Access 的 Team Domain、Application Audience 和管理员邮箱作为 Worker Secret 保存，不要提交到仓库：
+5. 设置注册通密。注册时必须同时提供正确通密、唯一用户名和至少 8 位密码；通密只保存在 Cloudflare 加密 Secret 中：
 
    ```bash
-   npx wrangler secret put ACCESS_TEAM_DOMAIN
-   npx wrangler secret put ACCESS_AUD
-   npx wrangler secret put ADMIN_EMAILS
+   npx wrangler secret put REGISTRATION_CODE
    ```
+
+   `wrangler.jsonc` 中的 `ADMIN_USERNAMES` 指定管理员用户名。默认正式配置为 `iszkq`；该用户名首次注册成功后自动拥有 `/admin` 权限。
 
 6. （可选）设置一个紧急部署令牌。请使用密码管理器生成至少 32 字节的随机值，不要写进源码：
 
@@ -94,7 +94,7 @@ Cloudflare Worker
 9. 上线前建议在 Cloudflare 控制台配置：
 
    - 对 `/api/player/session`、`/api/match/*` 和 `/api/admin/*` 的速率限制
-   - `/admin/*` 仅允许你的 Cloudflare Access 身份访问
+   - 对 `/api/auth/login` 和 `/api/auth/register` 配置速率限制
    - 生产域名的 DNS、HTTPS 和基础告警
 
 部署后可访问 `/api/health` 检查服务状态。不要在未替换 D1 ID、未执行远程迁移时直接发布。
@@ -107,7 +107,7 @@ Cloudflare Worker
 
 ```http
 POST /api/admin/questions/import
-（浏览器先通过 Cloudflare Access 登录；服务端校验 Access JWT）
+（先以管理员账号登录；服务端校验管理员会话）
 Content-Type: application/json
 
 {"questions":[ ... ]}
@@ -153,7 +153,7 @@ Content-Type: application/json
 
 ## 管理后台
 
-部署完成后访问 `/admin`。Cloudflare Access 登录成功后可以：
+部署完成后先以管理员用户名 `iszkq` 登录，再访问 `/admin`，可以：
 
 - 查看玩家数量、暂停用户和今日对局数
 - 搜索玩家，修改昵称、头像、段位分或暂停匹配
@@ -161,13 +161,13 @@ Content-Type: application/json
 - 查看题库版本和发布人
 - 按对局 ID 从 R2 下载完整对局归档
 
-管理员操作会写入 D1 审计日志。不要把 `ADMIN_TOKEN`、Access Audience 或 Cloudflare API Token 提交到 GitHub。
+管理员操作会写入 D1 审计日志。不要把 `REGISTRATION_CODE`、`ADMIN_TOKEN` 或 Cloudflare API Token 提交到 GitHub。
 
 ## GitHub + Cloudflare 自动部署
 
-可以把仓库连接到 Cloudflare Workers & Pages 的 Git 部署，也可以使用 GitHub Actions。推荐先用 Wrangler 手动完成一次 D1/R2/Access 配置，再开启自动构建：
+可以把仓库连接到 Cloudflare Workers & Pages 的 Git 部署，也可以使用 GitHub Actions。推荐先用 Wrangler 手动完成一次 D1/R2/Secret 配置，再开启自动构建：
 
-- 构建命令：`npm ci && npm run build`
+- 构建命令：`pnpm install --frozen-lockfile && pnpm build`
 - 部署命令：`npx wrangler deploy`
 - 生产分支：`main`
 - 需要配置的 GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`

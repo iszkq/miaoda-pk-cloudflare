@@ -3,7 +3,10 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import AdminConsole from "./Admin";
 import "./styles.css";
+import "./auth.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>{location.pathname.startsWith("/admin")?<AdminConsole/>:<App/>}</React.StrictMode>,
+  <React.StrictMode>
+    {location.pathname.startsWith("/admin") ? <AdminConsole /> : <App />}
+  </React.StrictMode>,
 );
